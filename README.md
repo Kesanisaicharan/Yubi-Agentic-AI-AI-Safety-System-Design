@@ -12,6 +12,9 @@ VoiceGuard is a deterministic safety-auditing reference platform for autonomous 
 
 ## Architecture
 
+![VoiceGuard system architecture](assets/voiceguard-architecture.svg)
+
+
 \`\`\`mermaid
 flowchart LR
  A[Voice Agent / ASR Stream] --> B[FastAPI Ingestion]
