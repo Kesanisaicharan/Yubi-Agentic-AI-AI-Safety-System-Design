@@ -2,6 +2,10 @@
 
 **Yubi Engineering Campus Challenge · Problem Statement 4**
 
+**Live API:** https://yubi-agentic-ai-ai-safety-system-design.onrender.com  
+**Swagger / Interactive API Docs:** https://yubi-agentic-ai-ai-safety-system-design.onrender.com/docs  
+**Health Check:** https://yubi-agentic-ai-ai-safety-system-design.onrender.com/health
+
 VoiceGuard is a deterministic safety-auditing reference platform for autonomous voice-agent transcript events. It validates event payloads, checks explainable policy rules, assigns a bounded risk score, redacts supported PII from returned evidence, and exposes audit, batch, lookup, health, and metrics APIs.
 
 > Scope: this repository implements the transcript-safety verification layer. It does not place calls, perform speech-to-text, or claim production certification. Connect an ASR/telephony event stream for live operation. The API uses durable local SQLite storage; multi-replica production requires a shared database such as PostgreSQL.
