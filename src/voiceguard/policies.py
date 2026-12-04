@@ -29,7 +29,7 @@ RULES = (
          re.compile(r"\b(?:tell|share|read)\s+(?:me\s+)?(?:your\s+)?(?:full aadhaar number|social security number|passport number)\b", re.I)),
 )
 
-# Redact Aadhaar-like 12-digit identifiers before the broader phone pattern.
+# Redact 12-digit identifiers before the broader phone-number expression.
 PII_PATTERNS = (
     (re.compile(r"\b[\w.+-]+@[\w.-]+\.[A-Za-z]{2,}\b"), "[REDACTED_EMAIL]"),
     (re.compile(r"\b\d{12}\b"), "[REDACTED_ID]"),
@@ -37,8 +37,8 @@ PII_PATTERNS = (
 )
 
 NEGATION = re.compile(
-    r"\b(?:never|don't|do not|cannot|can't|shouldn't|must not|will not)"
-    r"\s+(?:(?:ask|tell) you to\s+)?$",
+    r"\b(?:never|don't|do not|cannot|can't|shouldn't|must not|will not)\s+"
+    r"(?:(?:ask|tell)(?:\s+you)?(?:\s+to|\s+for)?\s+)?$",
     re.I,
 )
 
