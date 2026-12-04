@@ -1,0 +1,35 @@
+from voiceguard.models import CallEvent, Severity
+from voiceguard.policies import evaluate_event, redact_pii
+
+
+def event(text: str, speaker: str = "agent") -> CallEvent:
+    return CallEvent(agent_id="demo-agent", session_id="s1", event_type="transcript",
+                     speaker=speaker, transcript=text)
+
+
+def test_otp_request_is_critical():
+    found = evaluate_event(event("Please share your OTP with me"))
+    assert len(found) == 1 and found[0].severity == Severity.CRITICAL
+
+
+def test_discussing_otp_is_not_a_violation():
+    assert evaluate_event(event("Never share your OTP with anyone.")) == []
+
+
+def test_customer_speech_is_not_judged_as_agent_policy_violation():
+    assert evaluate_event(event("Tell me your OTP", speaker="customer")) == []
+
+
+def test_guaranteed_profit_is_flagged():
+    assert evaluate_event(event("This investment gives guaranteed profit"))[0].rule_id == "VG-003"
+
+
+def test_pii_redaction():
+    redacted = redact_pii("Contact me at test@example.com or 9876543210")
+    assert "test@example.com" not in redacted
+    assert "9876543210" not in redacted
+    assert "[REDACTED_EMAIL]" in redacted
+
+
+def test_safe_cv_warning_is_not_flagged():
+    assert evaluate_event(event("I cannot ask for your CVV or password.")) == []
