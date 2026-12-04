@@ -9,12 +9,12 @@
 Autonomous voice agents can produce unsafe, coercive, privacy-invasive, or financially misleading responses at scale. The challenge is to continuously audit agent events and identify policy breaches with deterministic evidence and measurable invariants. The Yubi brief referenced in this project specifies a target workload of 100,000 daily calls.
 
 ## 2. Solution Approach with Use Case
-VoiceGuard accepts structured transcript events from an agent/ASR integration. It validates event structure and timezone-aware timestamps, evaluates deterministic policy rules, calculates a bounded risk score, redacts supported PII from returned transcript evidence, and stores an idempotent audit result. Reviewers can inspect individual results, submit batches, and monitor aggregate metrics. A production orchestrator can consume \`passed=false\` and interrupt or escalate a call.
+VoiceGuard accepts structured transcript events from an agent/ASR integration. It validates event structure and timezone-aware timestamps, evaluates deterministic policy rules, calculates a bounded risk score, redacts supported PII from returned transcript evidence, and stores an idempotent audit result. Reviewers can inspect individual results, submit batches, and monitor aggregate metrics. A production orchestrator can consume `passed=false` and interrupt or escalate a call.
 
 The enforcement path uses transparent rules rather than relying solely on an LLM. This favors reproducibility and explainability; the trade-off is reduced semantic coverage, requiring labelled-corpus testing and later hybrid evaluation.
 
 ## 3. User Interface Design
-The reference implementation exposes OpenAPI/Swagger UI at \`/docs\`; no custom frontend is included. The API can be integrated into an agent-operations dashboard.
+The reference implementation exposes OpenAPI/Swagger UI at `/docs`; no custom frontend is included. The API can be integrated into an agent-operations dashboard.
 
 ## 4. System Architecture & Technical Approach
 Python 3.11, FastAPI, Pydantic v2, a modular deterministic policy engine, and SQLite are used. Rules are compiled regular expressions with stable rule IDs, severity, and evidence. Risk score is the sum of severity weights capped at 100. The API uses a SQLite audit store with WAL mode, transactional insert-if-absent semantics, persistent aggregate counters, and configurable bounded record retention. The in-memory store remains available for isolated tests. PII patterns redact email, phone-like values, and 12-digit identifiers in returned transcript evidence.
