@@ -3,6 +3,9 @@
 **Candidate Name:** Kesani Sai Charan  
 **Institution & Roll Identifier:** VIT University | [ADD YOUR VIT ROLL NUMBER]  
 **GitHub Repository Link:** https://github.com/Kesanisaicharan/Yubi-Agentic-AI-AI-Safety-System-Design  
+**Live Deployment:** https://yubi-agentic-ai-ai-safety-system-design.onrender.com  
+**Swagger API Documentation:** https://yubi-agentic-ai-ai-safety-system-design.onrender.com/docs  
+**Health Check:** https://yubi-agentic-ai-ai-safety-system-design.onrender.com/health  
 **Repository Snapshot:** See the latest main-branch commit linked from GitHub. The submission document is updated independently; use the same final repository state for evaluation.
 
 ## 1. Problem Definition
