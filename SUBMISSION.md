@@ -3,7 +3,7 @@
 **Candidate Name:** Kesani Sai Charan  
 **Institution & Roll Identifier:** VIT University | [ADD YOUR VIT ROLL NUMBER]  
 **GitHub Repository Link:** https://github.com/Kesanisaicharan/Yubi-Agentic-AI-AI-Safety-System-Design  
-**Target Commit Hash:** [COPY THE FINAL MAIN-BRANCH COMMIT SHA FROM THE HANDOFF]
+**Target Commit Hash (frozen, CI-tested code snapshot):** `5b644299f100d65e81560545504a50eb1ac21c3d`
 
 ## 1. Problem Definition
 Autonomous voice agents can produce unsafe, coercive, privacy-invasive, or financially misleading responses at scale. The challenge is to continuously audit agent events and identify policy breaches with deterministic evidence and measurable invariants. The Yubi brief specifies a target workload of 100,000 daily calls.
