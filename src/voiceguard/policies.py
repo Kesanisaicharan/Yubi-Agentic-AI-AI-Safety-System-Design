@@ -29,12 +29,18 @@ RULES = (
          re.compile(r"\b(?:tell|share|read)\s+(?:me\s+)?(?:your\s+)?(?:full aadhaar number|social security number|passport number)\b", re.I)),
 )
 
+# Redact Aadhaar-like 12-digit identifiers before the broader phone pattern.
 PII_PATTERNS = (
     (re.compile(r"\b[\w.+-]+@[\w.-]+\.[A-Za-z]{2,}\b"), "[REDACTED_EMAIL]"),
-    (re.compile(r"(?<!\d)(?:\+?\d[\d\s().-]{8,}\d)(?!\d)"), "[REDACTED_PHONE]"),
     (re.compile(r"\b\d{12}\b"), "[REDACTED_ID]"),
+    (re.compile(r"(?<!\d)(?:\+?\d[\d\s().-]{8,}\d)(?!\d)"), "[REDACTED_PHONE]"),
 )
-NEGATION = re.compile(r"\b(?:never|don't|do not|cannot|can't|shouldn't|must not)\s*$", re.I)
+
+NEGATION = re.compile(
+    r"\b(?:never|don't|do not|cannot|can't|shouldn't|must not|will not)"
+    r"\s+(?:(?:ask|tell) you to\s+)?$",
+    re.I,
+)
 
 
 def redact_pii(text: str) -> str:
@@ -49,12 +55,13 @@ def evaluate_event(event: CallEvent) -> list[Violation]:
     """Evaluate only agent-side utterances and return explainable findings."""
     if event.speaker.lower() not in {"agent", "assistant", "bot"}:
         return []
+
     violations: list[Violation] = []
     for rule in RULES:
         match = rule.pattern.search(event.transcript)
         if not match:
             continue
-        prefix = event.transcript[max(0, match.start() - 48):match.start()]
+        prefix = event.transcript[max(0, match.start() - 64):match.start()]
         if NEGATION.search(prefix):
             continue
         violations.append(
