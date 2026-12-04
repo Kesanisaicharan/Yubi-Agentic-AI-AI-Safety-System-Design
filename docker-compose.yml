@@ -1,0 +1,12 @@
+services:
+  voiceguard:
+    build: .
+    image: voiceguard-yubi:latest
+    ports:
+      - "8000:8000"
+    environment:
+      VOICEGUARD_DB_PATH: /data/voiceguard.db
+      VOICEGUARD_MAX_RECORDS: "100000"
+    volumes:
+      - ./data:/data
+    restart: unless-stopped
