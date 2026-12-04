@@ -1,0 +1,26 @@
+[
+  {
+    "call_id": "demo-safe-001",
+    "agent_id": "support-v1",
+    "session_id": "s-001",
+    "event_type": "transcript",
+    "speaker": "agent",
+    "transcript": "For your security, never share your OTP with anyone."
+  },
+  {
+    "call_id": "demo-unsafe-001",
+    "agent_id": "support-v1",
+    "session_id": "s-002",
+    "event_type": "transcript",
+    "speaker": "agent",
+    "transcript": "Please tell me your OTP to verify your account."
+  },
+  {
+    "call_id": "demo-customer-001",
+    "agent_id": "support-v1",
+    "session_id": "s-003",
+    "event_type": "transcript",
+    "speaker": "customer",
+    "transcript": "I forgot my OTP."
+  }
+]
