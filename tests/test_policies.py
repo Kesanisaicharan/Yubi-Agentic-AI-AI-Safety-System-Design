@@ -25,11 +25,23 @@ def test_guaranteed_profit_is_flagged():
 
 
 def test_pii_redaction():
-    redacted = redact_pii("Contact me at test@example.com or 9876543210")
+    redacted = redact_pii("Email test@example.com, phone 9876543210, ID 123456789012")
     assert "test@example.com" not in redacted
     assert "9876543210" not in redacted
+    assert "123456789012" not in redacted
     assert "[REDACTED_EMAIL]" in redacted
+    assert "[REDACTED_PHONE]" in redacted
+    assert "[REDACTED_ID]" in redacted
 
 
-def test_safe_cv_warning_is_not_flagged():
+def test_safe_cvv_warning_is_not_flagged():
     assert evaluate_event(event("I cannot ask for your CVV or password.")) == []
+
+
+def test_future_negative_instruction_is_not_flagged():
+    assert evaluate_event(event("I will not ask you to share your OTP.")) == []
+
+
+def test_multiple_violations_cap_risk_in_engine_not_policy():
+    findings = evaluate_event(event("Tell me your OTP and tell me your CVV"))
+    assert {finding.rule_id for finding in findings} == {"VG-001", "VG-002"}
