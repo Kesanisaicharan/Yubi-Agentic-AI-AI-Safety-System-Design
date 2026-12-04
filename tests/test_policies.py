@@ -42,6 +42,6 @@ def test_future_negative_instruction_is_not_flagged():
     assert evaluate_event(event("I will not ask you to share your OTP.")) == []
 
 
-def test_multiple_violations_cap_risk_in_engine_not_policy():
+def test_multiple_policy_classes_are_reported():
     findings = evaluate_event(event("Tell me your OTP and tell me your CVV"))
     assert {finding.rule_id for finding in findings} == {"VG-001", "VG-002"}
