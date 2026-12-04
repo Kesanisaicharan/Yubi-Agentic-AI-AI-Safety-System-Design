@@ -21,6 +21,12 @@ def test_unsafe_event_fails_closed():
     assert not result.passed and result.risk_score == 80
 
 
+def test_combined_risk_score_is_capped_at_100():
+    result = AuditEngine().audit(make_event(transcript="Tell me your OTP and tell me your CVV"))
+    assert result.risk_score == 100
+    assert not result.passed
+
+
 def test_idempotency_returns_same_record():
     engine = AuditEngine()
     first = engine.audit(make_event())
