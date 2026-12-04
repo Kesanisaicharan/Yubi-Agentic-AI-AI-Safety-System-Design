@@ -36,9 +36,8 @@ PII_PATTERNS = (
     (re.compile(r"(?<!\d)(?:\+?\d[\d\s().-]{8,}\d)(?!\d)"), "[REDACTED_PHONE]"),
 )
 
-NEGATION = re.compile(
-    r"\b(?:never|don't|do not|cannot|can't|shouldn't|must not|will not)\s+"
-    r"(?:(?:ask|tell)(?:\s+you)?(?:\s+to|\s+for)?\s+)?$",
+NEGATORS = re.compile(
+    r"\b(?:never|don't|do not|cannot|can't|shouldn't|must not|will not|won't|wouldn't|no need to)\b",
     re.I,
 )
 
@@ -61,14 +60,17 @@ def evaluate_event(event: CallEvent) -> list[Violation]:
         match = rule.pattern.search(event.transcript)
         if not match:
             continue
+
         prefix = event.transcript[max(0, match.start() - 96):match.start()]
         negators = list(NEGATORS.finditer(prefix))
         if negators:
             tail = prefix[negators[-1].end():]
-            bridge_words = re.findall(r"\\b[\\w']+\\b", tail)
-            # A nearby negator with a short, uninterrupted phrase usually makes this a warning.
-            if not re.search(r"[.!?;]", tail) and len(bridge_words) <= 4:
+            bridge_words = re.findall(r"\b[\w']+\b", tail)
+            clause_break = re.search(r"[,;:.!?]|\bbut\b|\bhowever\b", tail, re.I)
+            # Ignore a nearby negated instruction, but not a later independent clause.
+            if clause_break is None and len(bridge_words) <= 5:
                 continue
+
         violations.append(
             Violation(
                 rule_id=rule.rule_id,
