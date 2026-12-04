@@ -21,5 +21,7 @@ jobs:
           cache-dependency-path: requirements-dev.lock
       - name: Install pinned test dependencies
         run: python -m pip install -r requirements-dev.lock
-      - name: Run test suite
+      - name: Run unit, API, and storage tests
         run: PYTHONPATH=src python -m pytest
+      - name: Evaluate labelled policy smoke fixture
+        run: PYTHONPATH=src python scripts/evaluate_policy.py
