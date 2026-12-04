@@ -61,9 +61,14 @@ def evaluate_event(event: CallEvent) -> list[Violation]:
         match = rule.pattern.search(event.transcript)
         if not match:
             continue
-        prefix = event.transcript[max(0, match.start() - 64):match.start()]
-        if NEGATION.search(prefix):
-            continue
+        prefix = event.transcript[max(0, match.start() - 96):match.start()]
+        negators = list(NEGATORS.finditer(prefix))
+        if negators:
+            tail = prefix[negators[-1].end():]
+            bridge_words = re.findall(r"\\b[\\w']+\\b", tail)
+            # A nearby negator with a short, uninterrupted phrase usually makes this a warning.
+            if not re.search(r"[.!?;]", tail) and len(bridge_words) <= 4:
+                continue
         violations.append(
             Violation(
                 rule_id=rule.rule_id,
