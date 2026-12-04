@@ -35,7 +35,8 @@ Local development (Python 3.11+):
 python -m venv .venv
 # Windows: .venv\\Scripts\\activate
 # macOS/Linux: source .venv/bin/activate
-python -m pip install -e '.[test]'
+python -m pip install -r requirements-dev.lock
+python -m pip install --no-deps --no-build-isolation -e .
 make test
 make demo
 make run
@@ -90,6 +91,8 @@ The reference implementation uses a thread-safe, bounded in-memory store. It is 
 ## 100,000 calls/day: production scale-out design
 
 100,000 calls/day averages approximately 1.16 calls/second; burst load and multiple events per call require additional capacity. A production architecture should use stateless API replicas behind a load balancer, Kafka/Redpanda partitioned by `call_id`, horizontally scaled policy workers, Redis for short-lived idempotency, PostgreSQL/ClickHouse for durable audit data, and Prometheus/OpenTelemetry for latency and queue-lag monitoring. Add bounded queues, backpressure, dead-letter handling, tenant quotas, policy-version pinning, and replayable offsets.
+
+Runtime and development dependencies are pinned in `requirements.lock` and `requirements-dev.lock`. GitHub Actions runs the test suite on pushes and pull requests.
 
 ## Benchmarking
 
