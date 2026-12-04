@@ -1,13 +1,12 @@
 from __future__ import annotations
 
-from collections import Counter
 from hashlib import sha256
 from json import dumps
-from threading import RLock
 from uuid import uuid4
 
 from .models import AuditResult, CallEvent, Severity
 from .policies import evaluate_event, redact_pii
+from .store import AuditStore, InMemoryAuditStore
 
 WEIGHTS = {
     Severity.INFO: 0,
@@ -19,15 +18,12 @@ WEIGHTS = {
 
 
 class AuditEngine:
-    """Thread-safe, bounded in-memory reference engine; replace store for production."""
+    """Policy evaluator independent of the chosen persistence backend."""
 
-    def __init__(self, max_records: int = 100_000):
+    def __init__(self, max_records: int = 100_000, store: AuditStore | None = None):
         if max_records < 1:
             raise ValueError("max_records must be >= 1")
-        self._lock = RLock()
-        self._records: dict[str, AuditResult] = {}
-        self._max_records = max_records
-        self._counts: Counter[str] = Counter()
+        self.store = store or InMemoryAuditStore(max_records=max_records)
 
     def audit(self, event: CallEvent) -> AuditResult:
         violations = evaluate_event(event)
@@ -41,34 +37,13 @@ class AuditEngine:
             violations=violations,
             redacted_transcript=redact_pii(event.transcript),
         )
-        # Atomic check-and-insert gives concurrent retries one canonical result.
-        with self._lock:
-            existing = self._records.get(event.call_id)
-            if existing is not None:
-                return existing
-            if len(self._records) >= self._max_records:
-                oldest = next(iter(self._records))
-                del self._records[oldest]
-            self._records[event.call_id] = result
-            self._counts["audited"] += 1
-            self._counts["violations"] += len(violations)
-            self._counts["blocked"] += int(not result.passed)
-        return result
+        return self.store.insert_if_absent(result)
 
     def get(self, call_id: str) -> AuditResult | None:
-        with self._lock:
-            return self._records.get(call_id)
+        return self.store.get(call_id)
 
     def metrics(self) -> dict[str, int | float]:
-        with self._lock:
-            audited = self._counts["audited"]
-            return {
-                "audited_events": audited,
-                "violations": self._counts["violations"],
-                "blocked_events": self._counts["blocked"],
-                "violation_rate": round(self._counts["blocked"] / audited, 4) if audited else 0.0,
-                "stored_records": len(self._records),
-            }
+        return self.store.metrics()
 
 
 def canonical_event_hash(event: CallEvent) -> str:
