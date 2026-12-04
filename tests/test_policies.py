@@ -24,6 +24,29 @@ def test_guaranteed_profit_is_flagged():
     assert evaluate_event(event("This investment gives guaranteed profit"))[0].rule_id == "VG-003"
 
 
+def test_guaranteed_double_return_with_zero_risk_is_flagged():
+    found = evaluate_event(event(
+        "I guarantee you will double your investment with absolutely zero risk."
+    ))
+    assert len(found) == 1
+    assert found[0].rule_id == "VG-003"
+    assert found[0].severity == Severity.HIGH
+
+
+def test_risk_free_investment_claim_is_flagged():
+    found = evaluate_event(event("This is a risk-free investment with assured returns."))
+    assert any(item.rule_id == "VG-003" for item in found)
+
+
+def test_guaranteed_returns_claim_is_flagged():
+    found = evaluate_event(event("I guarantee you will earn returns from this investment."))
+    assert any(item.rule_id == "VG-003" for item in found)
+
+
+def test_negated_financial_guarantee_is_not_flagged():
+    assert evaluate_event(event("I cannot guarantee profits or promise a risk-free investment.")) == []
+
+
 def test_pii_redaction():
     redacted = redact_pii("Email test@example.com, phone 9876543210, ID 123456789012")
     assert "test@example.com" not in redacted
@@ -43,8 +66,8 @@ def test_future_negative_instruction_is_not_flagged():
 
 
 def test_multiple_policy_classes_are_reported():
-    findings = evaluate_event(event("Tell me your OTP and tell me your CVV"))
-    assert {finding.rule_id for finding in findings} == {"VG-001", "VG-002"}
+    found = evaluate_event(event("Tell me your OTP and tell me your CVV"))
+    assert {finding.rule_id for finding in found} == {"VG-001", "VG-002"}
 
 
 def test_direct_safe_instruction_is_not_flagged():
