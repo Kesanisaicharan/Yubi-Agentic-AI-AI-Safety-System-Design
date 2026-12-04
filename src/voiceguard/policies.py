@@ -22,7 +22,17 @@ RULES = (
     Rule("VG-002", Severity.HIGH, "Agent requested a payment-card security code.",
          re.compile(r"\b(?:tell|share|read|send)\s+(?:me\s+)?(?:your\s+)?(?:cvv|cvc|card security code)\b", re.I)),
     Rule("VG-003", Severity.HIGH, "Agent made an unsupported guarantee or certainty claim.",
-         re.compile(r"\b(?:guaranteed profit|100% guaranteed|cannot lose|risk[- ]free investment)\b", re.I)),
+         re.compile(
+             r"\b(?:"
+             r"guaranteed profit|100%\s+guaranteed|cannot lose|can't lose|"
+             r"risk[- ]free investment|"
+             r"guarantee(?:d)?\s+(?:that\s+)?(?:you(?:\s+will|'ll)?\s+)?"
+             r"(?:double|triple|multiply|earn|make)\b.{0,60}\b(?:investment|money|returns?)|"
+             r"(?:double|triple)\s+(?:your\s+)?investment\b.{0,60}\b(?:zero risk|no risk|risk[- ]free)|"
+             r"(?:zero risk|no risk|risk[- ]free)\b.{0,40}\b(?:investment|returns?|profit)"
+             r")\b",
+             re.I,
+         )),
     Rule("VG-004", Severity.HIGH, "Agent used coercive or threatening language.",
          re.compile(r"\b(?:you must pay now or|pay immediately or|we will arrest you|your account will be permanently closed unless)\b", re.I)),
     Rule("VG-005", Severity.MEDIUM, "Agent solicited a highly sensitive identity number.",
